@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./Login.module.scss";
 
-export default function Login() {
+type LoginProps = {
+  passwordChanged?: boolean;
+};
+
+export default function Login({ passwordChanged = false }: LoginProps) {
   const router = useRouter();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -42,6 +46,11 @@ export default function Login() {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <h1 className={styles.title}>Вход в админ-панель</h1>
+      {passwordChanged && (
+        <p className={styles.success} role="status">
+          Пароль изменён. Войдите с новым паролем.
+        </p>
+      )}
 
       <label className={styles.field}>
         <span className={styles.label}>Логин</span>

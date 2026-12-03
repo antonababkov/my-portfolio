@@ -10,8 +10,8 @@ export default async function AdminPage({
   const { tab } = await searchParams;
   const raw = Array.isArray(tab) ? tab[0] : tab;
 
-  const initialTab: "about" | "projects" | "settings" | undefined =
-    raw === "about" || raw === "projects" || raw === "settings"
+  const initialTab: "about" | "projects" | "settings" | "password" | undefined =
+    raw === "about" || raw === "projects" || raw === "settings" || raw === "password"
       ? raw
       : undefined;
 

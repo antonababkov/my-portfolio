@@ -21,8 +21,8 @@
 ## Возможности
 
 - **Главная страница** — навигационное меню («Обо мне», «Проекты», «Контакты»), профиль, фото-слайдер, карточки проектов, тема light/dark (переключатель в шапке).
-- **Админ-панель** `/admin` — редактирование «О себе», проектов, фото (загрузка/удаление), выход.
-- **Авторизация** — JWT в httpOnly-куки, `bcryptjs`, защищённые API-роуты (`api/auth/me`).
+- **Админ-панель** `/admin` — редактирование «О себе», проектов, фото (загрузка/удаление), смена пароля с подтверждением по email, выход.
+- **Авторизация** — JWT в httpOnly-куки, `bcryptjs`, защищённые API-роуты, смена пароля с одноразовой ссылкой из email (Resend).
 - **SEO/доступность** — `robots.txt`, `sitemap.xml`, Open Graph, skip-link, focus-trap, контрасты AA.
 - **Производительность** — `next/image` + `sizes`/`priority`, `next/dynamic` для админ-форм, `sharp`.
 
@@ -78,17 +78,22 @@ DATABASE_URL="postgresql://portfolio:replace-with-strong-password@localhost:5432
 # Админ, создаётся при seed
 AUTH_ADMIN_LOGIN=admin
 AUTH_ADMIN_PASSWORD=replace-with-strong-password
+ADMIN_EMAIL=admin@example.com
 
 # JWT-секрет (обязателен): openssl rand -hex 64
 AUTH_SECRET=replace-with-64-hex-chars
 
 # Публичный URL (в production обязателен)
 SITE_URL=http://localhost:3000
+
+# Resend (подтверждение смены пароля)
+RESEND_API_KEY=
+MAIL_FROM=Portfolio <noreply@ababkov-ao.ru>
 ```
 
 > **SITE_URL:** в production-сборке отсутствие или некорректный `SITE_URL` — ошибка старта/сборки, а не тихий canonical на `localhost`. На сервере указывайте `https://ababkov-ao.ru`.
 
-> **Важно:** `AUTH_ADMIN_PASSWORD` и `AUTH_SECRET` задаются один раз при первом запуске. Сид создаёт админа, если его ещё нет. У существующего админа пароль **не** перезаписывается, кроме одного случая: если cost bcrypt-хеша ниже 12, сид перехеширует текущий пароль из `.env` (апгрейд слабого хеша). Для обычной смены пароля обновите его через БД или пересоздайте контейнер с чистыми volumes.
+> **Важно:** `AUTH_ADMIN_PASSWORD` и `AUTH_SECRET` задаются один раз при первом запуске. Сид создаёт админа, если его ещё нет. У существующего админа пароль **не** перезаписывается, кроме одного случая: если cost bcrypt-хеша ниже 12, сид перехеширует текущий пароль из `.env` (апгрейд слабого хеша). Обычная смена пароля — в админке (`/admin?tab=password`): запрос отправляет письмо, новый пароль применяется только после перехода по ссылке; при подтверждении все сессии админа инвалидируются.
 >
 > Сид **откажется** работать, если `AUTH_ADMIN_PASSWORD` пуст, короче 8 символов, равен `admin123` или `replace-with-strong-password` — защита от тривиального пароля.
 >
@@ -118,7 +123,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000   # 200
 ### Что делает команда развёртывания
 
 - **db** — PostgreSQL 16, volume `db-data`, healthcheck `pg_isready`.
-- **migrate** — применяет миграции (`prisma migrate deploy`) и запускает seed (создаёт демо-профиль и админа; устаревшие `project-demo-*` удаляются). Работает один раз, `restart: "no"`. Требует `AUTH_ADMIN_LOGIN`/`AUTH_ADMIN_PASSWORD` из `.env` (без дефолтов — иначе compose не поднимется).
+- **migrate** — применяет миграции (`prisma migrate deploy`) и запускает seed (создаёт демо-профиль и админа; устаревшие `project-demo-*` удаляются). Работает один раз, `restart: "no"`. Требует `AUTH_ADMIN_LOGIN`/`AUTH_ADMIN_PASSWORD`; `ADMIN_EMAIL` используется для seed/backfill email админа.
 - **app** — standalone-сборка Next.js, volume `uploads`, порт `127.0.0.1:3000`, env `HOSTNAME=0.0.0.0` (иначе Next слушает IP контейнера и healthcheck по `127.0.0.1` не сработает), healthcheck через `GET /api/health` (30s interval, старт-период 40s).
 
 ### HTTPS (nginx)
@@ -292,6 +297,8 @@ Multi-stage сборка:
 | POST   | `/api/auth/login`    | Вход, выдача JWT в httpOnly-куки     |
 | GET    | `/api/auth/me`       | Текущий админ по токену (защищённый) |
 | POST   | `/api/auth/logout`   | Выход, удаление куки                 |
+| POST   | `/api/auth/password/request` | Запрос смены пароля, отправка письма (админ) |
+| POST   | `/api/auth/password/confirm` | Подтверждение смены пароля по токену из письма |
 | GET    | `/api/profile`       | Профиль (публичный)                  |
 | PUT    | `/api/profile`       | Редактирование профиля (админ)       |
 | GET    | `/api/projects`      | Список проектов (публичный)          |
@@ -314,7 +321,8 @@ Multi-stage сборка:
 - **Profile** — имя, должность, описание.
 - **Project** — заголовок, описание, ссылка, порядок.
 - **Photo** — фото профиля или проекта, alt, порядок.
-- **Admin** — логин + bcrypt-хэш пароля для входа в админ-панель.
+- **Admin** — логин, email, bcrypt-хэш пароля, `tokenVersion` для инвалидации сессий.
+- **PendingPasswordChange** — одноразовый токен подтверждения смены пароля (хранится hash, TTL, consumedAt).
 
 Генерация клиента из приложения: `src/generated/prisma`. Конфиг Prisma v7 в `prisma7.config.ts` (**не** `prisma.config.ts`).
 
@@ -332,6 +340,6 @@ Multi-stage сборка:
     (Windows PowerShell: `%POSTGRES_USER%`/`%POSTGRES_PASSWORD%`). Затем перезапустить цепочку: `docker compose --env-file .env -f docker/docker-compose.yml up -d --force-recreate migrate app`.
   - _Полный сброс (данные БД и uploads удаляются):_ `docker compose --env-file .env -f docker/docker-compose.yml down -v`, затем `up -d --build`.
 - **`docker compose ps` показывает `(unhealthy)` для `app`** — проба `GET /api/health` не отвечает. Смотрите `docker compose logs app`: если приложение долго стартует (первые миграции/seed), это нормально в течение `start_period: 40s`; при повторе — проверьте логи и порт 3000. Если приложение отвечает снаружи, но healthcheck падает — у standalone-Next сервер слушает не `127.0.0.1`: Docker подставляет env `HOSTNAME` (равный IP/ID контейнера), и `server.js` берёт его как адрес бинда. В compose-файле это уже учтено (`HOSTNAME: "0.0.0.0"` у сервиса `app`); при запуске вне compose задайте `HOSTNAME` явно.
-- **Смена пароля админа** не применяется после повторного запуска — сид не перезаписывает существующего админа, если cost его bcrypt-хеша уже ≥ 12. Обновите пароль в БД или пересоздайте стек с чистыми volumes: `docker compose down -v`.
+- **Смена пароля не работает** — проверьте `ADMIN_EMAIL`, `RESEND_API_KEY`, `MAIL_FROM`, `SITE_URL` и логи app. При отсутствии/невалидном email админа запрос отклоняется до отправки письма.
 - **Не применяются изменения при `up --build`** — убедитесь, что Docker-кэш не выдаёт старый слой: используйте `docker compose build --no-cache` при сомнениях.
 - **Загруженные изображения не видны** — убедитесь, что volume `uploads` смонтирован и приложение отдаёт `/uploads` с заголовком `Cache-Control`.

@@ -30,11 +30,15 @@ async function main() {
   });
 
   const adminLogin = process.env.AUTH_ADMIN_LOGIN?.trim() || "";
+  const adminEmail = (process.env.ADMIN_EMAIL || process.env.AUTH_ADMIN_LOGIN || "").trim();
   const adminPassword = process.env.AUTH_ADMIN_PASSWORD || "";
 
   // Fail-fast: не создаём админа с пустым/тривиальным паролем.
   if (!adminLogin) {
     throw new Error("AUTH_ADMIN_LOGIN не задан. Заполните .env (см. .env.example).");
+  }
+  if (!adminEmail) {
+    throw new Error("ADMIN_EMAIL не задан. Заполните .env (см. .env.example).");
   }
   if (
     !adminPassword ||
@@ -62,16 +66,23 @@ async function main() {
     if (currentCost < BCRYPT_COST) {
       await prisma.admin.update({
         where: { id: existingAdmin.id },
-        data: { password: await bcrypt.hash(adminPassword, BCRYPT_COST) },
+        data: {
+          email: adminEmail,
+          password: await bcrypt.hash(adminPassword, BCRYPT_COST),
+        },
       });
-      console.log(
-        `Admin hash upgraded: cost ${currentCost} -> ${BCRYPT_COST}`
-      );
+      console.log(`Admin hash upgraded: cost ${currentCost} -> ${BCRYPT_COST}`);
+    } else if (existingAdmin.email !== adminEmail) {
+      await prisma.admin.update({
+        where: { id: existingAdmin.id },
+        data: { email: adminEmail },
+      });
     }
   } else {
     await prisma.admin.create({
       data: {
         login: adminLogin,
+        email: adminEmail,
         password: await bcrypt.hash(adminPassword, BCRYPT_COST),
       },
     });

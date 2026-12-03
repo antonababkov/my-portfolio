@@ -30,7 +30,14 @@ function getSecret(): string {
 export interface AuthPayload {
   login: string;
   id: string;
+  ver: number;
 }
+
+type TokenPayload = {
+  login?: unknown;
+  id?: unknown;
+  ver?: unknown;
+};
 
 /** Подписать JWT-токен для администратора. */
 export function signToken(payload: AuthPayload): string {
@@ -52,8 +59,15 @@ export function verifyToken(
       algorithms: ["HS256"],
       issuer: ISSUER,
       audience: AUDIENCE,
-    });
-    return decoded as AuthPayload;
+    }) as TokenPayload;
+    if (typeof decoded.login !== "string" || typeof decoded.id !== "string") {
+      return null;
+    }
+    const ver =
+      typeof decoded.ver === "number" && Number.isInteger(decoded.ver) && decoded.ver >= 0
+        ? decoded.ver
+        : 0;
+    return { login: decoded.login, id: decoded.id, ver };
   } catch {
     return null;
   }

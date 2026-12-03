@@ -22,13 +22,13 @@ export async function getSessionUser(): Promise<AuthPayload | null> {
   // не действовал дольше жизни учётной записи.
   const admin = await db.admin.findUnique({
     where: { id: payload.id },
-    select: { id: true, login: true },
+    select: { id: true, login: true, tokenVersion: true },
   });
-  if (!admin || admin.login !== payload.login) {
+  if (!admin || admin.login !== payload.login || admin.tokenVersion !== payload.ver) {
     return null;
   }
 
-  return payload;
+  return { login: admin.login, id: admin.id, ver: admin.tokenVersion };
 }
 
 export { unauthorizedResponse } from "@/lib/auth";

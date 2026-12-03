@@ -20,7 +20,11 @@ const EditSiteSettings = dynamic(() => import("./EditSiteSettings"), {
   loading: () => <p className={styles.muted}>Загрузка…</p>,
 });
 
-type Tab = "about" | "projects" | "settings";
+const PasswordChangeForm = dynamic(() => import("./PasswordChangeForm"), {
+  loading: () => <p className={styles.muted}>Загрузка…</p>,
+});
+
+type Tab = "about" | "projects" | "settings" | "password";
 
 type AdminDashboardProps = {
   initialTab?: Tab;
@@ -36,6 +40,7 @@ export default function AdminDashboard({ initialTab }: AdminDashboardProps) {
   const [tab, setTab] = useState<Tab>(initialTab ?? "about");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [adminEmail, setAdminEmail] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -44,14 +49,17 @@ export default function AdminDashboard({ initialTab }: AdminDashboardProps) {
     Promise.all([
       fetch("/api/profile", { signal: controller.signal }),
       fetch("/api/projects", { signal: controller.signal }),
+      fetch("/api/auth/me", { signal: controller.signal }),
     ])
-      .then(async ([profileRes, projectsRes]) => {
-        const [profileData, projectsData] = await Promise.all([
+      .then(async ([profileRes, projectsRes, meRes]) => {
+        const [profileData, projectsData, meData] = await Promise.all([
           profileRes.ok ? profileRes.json() : null,
           projectsRes.ok ? projectsRes.json() : [],
+          meRes.ok ? meRes.json() : null,
         ]);
         setProfile(profileData);
         setProjects(projectsData);
+        setAdminEmail(typeof meData?.email === "string" ? meData.email : "");
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -67,8 +75,8 @@ export default function AdminDashboard({ initialTab }: AdminDashboardProps) {
           <Link href="/" className={styles.homeLink}>
             На главную
           </Link>
-          <ThemeToggle />
           <LogoutButton />
+          <ThemeToggle />
         </div>
       </header>
 
@@ -103,6 +111,16 @@ export default function AdminDashboard({ initialTab }: AdminDashboardProps) {
         >
           Настройки сайта
         </button>
+        <button
+          className={`${styles.tab} ${tab === "password" ? styles.active : ""}`}
+          type="button"
+          onClick={() => {
+            setTab("password");
+            writeTabToUrl("password");
+          }}
+        >
+          Смена пароля
+        </button>
       </nav>
 
       <div className={styles.content}>
@@ -127,6 +145,8 @@ export default function AdminDashboard({ initialTab }: AdminDashboardProps) {
         {!loading && tab === "settings" && !profile && (
           <p className={styles.muted}>Профиль не найден</p>
         )}
+
+        {!loading && tab === "password" && <PasswordChangeForm adminEmail={adminEmail} />}
       </div>
     </main>
   );
