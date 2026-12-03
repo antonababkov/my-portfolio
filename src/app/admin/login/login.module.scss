@@ -21,6 +21,12 @@
   gap: v.$space-5;
 }
 
+.topRow {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+}
+
 .homeLink {
   padding: 8px 16px;
   border: 1px solid var(--color-border);

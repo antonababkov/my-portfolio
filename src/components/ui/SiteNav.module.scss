@@ -1,0 +1,181 @@
+@use "../../styles/variables" as v;
+@use "../../styles/mixins" as m;
+
+.header {
+  position: relative;
+  z-index: 50;
+  width: 100%;
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: v.$space-4 v.$space-5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-4;
+
+  @include m.respond-to("desktop") {
+    padding-inline: v.$space-8;
+  }
+}
+
+// --- Гамбургер (только мобильные) ---
+.burger {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: v.$radius-md;
+  background: transparent;
+  color: var(--color-foreground);
+  cursor: pointer;
+  @include m.focus-ring;
+
+  @include m.respond-to("tablet") {
+    display: none;
+  }
+}
+
+.burgerLine {
+  width: 24px;
+  height: 2px;
+  border-radius: v.$radius-full;
+  background: currentColor;
+  transition: transform v.$transition-fast, opacity v.$transition-fast;
+}
+
+.burgerOpen .burgerLine {
+  &:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  &:nth-child(2) {
+    opacity: 0;
+  }
+
+  &:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+// --- Список пунктов ---
+.list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-1;
+  margin: 0;
+  padding: v.$space-3 v.$space-5 v.$space-5;
+  list-style: none;
+  background: var(--color-background);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity v.$transition-base, transform v.$transition-base,
+    visibility v.$transition-base;
+
+  @include m.respond-to("tablet") {
+    position: static;
+    left: auto;
+    right: auto;
+    z-index: auto;
+    flex-direction: row;
+    gap: v.$space-5;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+}
+
+.listOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: v.$space-2 0;
+  font-family: v.$font-sans;
+  font-size: v.$font-size-xl;
+  font-weight: v.$font-weight-medium;
+  color: var(--color-foreground-secondary);
+  @include m.theme-transition(color);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: v.$radius-full;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform v.$transition-base;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-accent);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @include m.respond-to("tablet") {
+    padding-block: v.$space-1;
+    font-size: v.$font-size-base;
+  }
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+// --- Затемняющий overlay (только мобильные) ---
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--color-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity v.$transition-base, visibility v.$transition-base;
+
+  @include m.respond-to("tablet") {
+    display: none;
+  }
+}
+
+.overlayOpen {
+  opacity: 1;
+  visibility: visible;
+}

@@ -36,7 +36,7 @@ export default function Footer({
   const currentPolicy = openPolicy ? policies[openPolicy] : null;
 
   return (
-    <footer className={styles.footer}>
+    <footer id="contacts" className={styles.footer}>
       <div className={styles.container}>
         <div className={styles.contacts}>
           <p className={styles.copyright}>

@@ -5,7 +5,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { themeInitScript } from "@/lib/theme";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getProfile } from "@/lib/api";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import CookieConsent from "@/components/ui/CookieConsent";
 import SiteFooter from "@/components/footer/SiteFooter";
 import "./globals.scss";
@@ -79,9 +78,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         {children}
         <SiteFooter />
-        <div className="theme-toggle-fixed">
-          <ThemeToggle />
-        </div>
         <CookieConsent />
       </body>
     </html>
