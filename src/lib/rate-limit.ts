@@ -87,6 +87,16 @@ export const LOGIN_MAX_ATTEMPTS = 5;
 /** Окно сброса счётчика попыток входа, мс (1 минута). */
 export const LOGIN_WINDOW_MS = 60_000;
 
+/** Лимит запросов смены пароля на пользователя+IP. */
+export const PASSWORD_CHANGE_MAX_ATTEMPTS = 5;
+/** Окно лимита смены пароля, мс (1 час). */
+export const PASSWORD_CHANGE_WINDOW_MS = 60 * 60_000;
+
+/** Лимит подтверждений смены пароля на IP. */
+export const PASSWORD_CONFIRM_MAX_ATTEMPTS = 10;
+/** Окно лимита подтверждения смены пароля, мс (15 минут). */
+export const PASSWORD_CONFIRM_WINDOW_MS = 15 * 60_000;
+
 /**
  * Глобальный (на весь процесс) лимит попыток входа — второй рубеж,
  * не зависящий от IP.

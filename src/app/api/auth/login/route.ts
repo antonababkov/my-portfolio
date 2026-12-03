@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const token = signToken({ login: admin.login, id: admin.id });
+  const token = signToken({ login: admin.login, id: admin.id, ver: admin.tokenVersion });
 
   const isSecure =
     process.env.NODE_ENV === "production" ||

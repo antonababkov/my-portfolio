@@ -1,0 +1,68 @@
+@use "../../../styles/variables" as v;
+@use "../../../styles/mixins" as m;
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: v.$space-6 v.$space-4;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 520px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-3;
+  padding: v.$space-6;
+  border: 1px solid var(--color-border);
+  border-radius: v.$radius-lg;
+  background: var(--color-background-elevated);
+}
+
+.title {
+  margin: 0;
+  font-size: v.$font-size-xl;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-foreground-muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.success {
+  margin: 0;
+  color: var(--color-success, #1f7a3d);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-3;
+  margin-top: v.$space-2;
+}
+
+.link,
+.primaryLink {
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: v.$radius-md;
+  color: var(--color-foreground);
+  text-decoration: none;
+  font-size: v.$font-size-sm;
+}
+
+.primaryLink {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}

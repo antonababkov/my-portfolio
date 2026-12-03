@@ -53,6 +53,12 @@
   font-size: v.$font-size-sm;
 }
 
+.success {
+  margin: 0;
+  color: var(--color-success, #1f7a3d);
+  font-size: v.$font-size-sm;
+}
+
 .submit {
   padding: v.$space-3;
   border: none;

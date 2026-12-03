@@ -5,11 +5,20 @@ import Login from "@/components/admin/Login";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import styles from "./login.module.scss";
 
-export default async function AdminLoginPage() {
+type SearchParams = { passwordChanged?: string | string[] | undefined };
+
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const user = await getSessionUser();
   if (user) {
     redirect("/admin");
   }
+
+  const { passwordChanged } = await searchParams;
+  const raw = Array.isArray(passwordChanged) ? passwordChanged[0] : passwordChanged;
 
   return (
     <div id="main" className={styles.page}>
@@ -20,7 +29,7 @@ export default async function AdminLoginPage() {
           </Link>
           <ThemeToggle />
         </div>
-        <Login />
+        <Login passwordChanged={raw === "1"} />
       </div>
     </div>
   );

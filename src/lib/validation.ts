@@ -43,6 +43,30 @@ export const ProjectCreateSchema = z.object({
   link: projectLink,
 });
 
+/** Запрос смены пароля из админки. */
+export const PasswordChangeRequestSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Введите текущий пароль").max(200),
+    newPassword: z
+      .string()
+      .min(8, "Пароль должен быть не короче 8 символов")
+      .max(200)
+      .refine(
+        (value) => Buffer.byteLength(value, "utf8") <= 72,
+        "Пароль не должен быть длиннее 72 байт"
+      ),
+    confirmPassword: z.string().min(1, "Подтвердите пароль").max(200),
+  })
+  .refine((value) => value.newPassword === value.confirmPassword, {
+    message: "Пароли не совпадают",
+    path: ["confirmPassword"],
+  });
+
+/** Подтверждение смены пароля по токену из письма. */
+export const PasswordChangeConfirmSchema = z.object({
+  token: z.string().min(1, "Токен обязателен").max(512),
+});
+
 /** Обновление профиля: валидация всех полей. */
 export const ProfileUpdateSchema = z.object({
   fullName: z.string().min(1, "Введите имя").max(200),

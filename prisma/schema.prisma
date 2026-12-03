@@ -55,7 +55,23 @@ model Project {
 }
 
 model Admin {
-  id       String @id @default(cuid())
-  login    String @unique
-  password String
+  id              String                  @id @default(cuid())
+  login           String                  @unique
+  email           String
+  password        String
+  tokenVersion    Int                     @default(0)
+  passwordChanges PendingPasswordChange[]
+}
+
+model PendingPasswordChange {
+  id           String    @id @default(cuid())
+  adminId      String
+  admin        Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  passwordHash String
+  tokenHash    String    @unique
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  consumedAt   DateTime?
+
+  @@index([adminId])
 }
