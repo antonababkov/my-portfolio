@@ -1,6 +1,7 @@
 import AboutSection from "@/components/home/AboutSection";
 import AboutExtraSection from "@/components/home/AboutExtraSection";
 import ProjectsSection from "@/components/home/ProjectsSection";
+import SiteNav from "@/components/ui/SiteNav";
 import { getProfile, getProjects } from "@/lib/api";
 import { SITE_URL } from "@/lib/constants";
 import { photoUrl } from "@/lib/photoUrl";
@@ -20,9 +21,12 @@ export default async function Home() {
 
   if (!profile) {
     return (
-      <main id="main" className="home-main">
-        <p className="home-empty">Профиль ещё не заполнен.</p>
-      </main>
+      <>
+        <SiteNav />
+        <main id="main" className="home-main">
+          <p className="home-empty">Профиль ещё не заполнен.</p>
+        </main>
+      </>
     );
   }
 
@@ -43,16 +47,19 @@ export default async function Home() {
   };
 
   return (
-    <main id="main" className="home-main">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-      <AboutSection profile={profile} />
-      <AboutExtraSection profile={profile} />
-      <ProjectsSection projects={projects} />
-    </main>
+    <>
+      <SiteNav />
+      <main id="main" className="home-main">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <AboutSection profile={profile} />
+        <AboutExtraSection profile={profile} />
+        <ProjectsSection projects={projects} />
+      </main>
+    </>
   );
 }

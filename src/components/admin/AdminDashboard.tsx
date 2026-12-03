@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Profile, Project } from "@/types";
 import LogoutButton from "./LogoutButton";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import styles from "./AdminDashboard.module.scss";
 
 const EditAbout = dynamic(() => import("./EditAbout"), {
@@ -66,6 +67,7 @@ export default function AdminDashboard({ initialTab }: AdminDashboardProps) {
           <Link href="/" className={styles.homeLink}>
             На главную
           </Link>
+          <ThemeToggle />
           <LogoutButton />
         </div>
       </header>

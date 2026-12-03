@@ -74,12 +74,11 @@ a {
   text-decoration: none;
 }
 
-// Временное размещение переключателя темы (до этапов «шапка/футер»)
-.theme-toggle-fixed {
-  position: fixed;
-  top: v.$space-4;
-  right: v.$space-4;
-  z-index: 100;
+// Отступ якорной прокрутки, чтобы заголовок секции не прилипал к краю
+#about,
+#projects,
+#contacts {
+  scroll-margin-top: v.$space-6;
 }
 
 .app-body {
