@@ -103,7 +103,8 @@ export async function POST(request: Request) {
       confirmUrl,
       expiresMinutes: EXPIRES_MINUTES,
     });
-  } catch {
+  } catch (error) {
+    console.error("Password change email failed:", error);
     await db.pendingPasswordChange.deleteMany({ where: { adminId: admin.id, tokenHash } });
     return NextResponse.json({ error: "Не удалось отправить письмо подтверждения" }, { status: 500 });
   }

@@ -31,6 +31,7 @@ export async function sendPasswordChangeEmail({
   });
 
   if (error) {
+    console.error("Resend sendPasswordChangeEmail failed:", error);
     throw new Error(error.message || "Не удалось отправить письмо");
   }
 }
