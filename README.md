@@ -123,7 +123,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000   # 200
 ### Что делает команда развёртывания
 
 - **db** — PostgreSQL 16, volume `db-data`, healthcheck `pg_isready`.
-- **migrate** — применяет миграции (`prisma migrate deploy`) и запускает seed (создаёт демо-профиль и админа; устаревшие `project-demo-*` удаляются). Работает один раз, `restart: "no"`. Требует `AUTH_ADMIN_LOGIN`/`AUTH_ADMIN_PASSWORD`; `ADMIN_EMAIL` используется для seed/backfill email админа.
+- **migrate** — применяет миграции (`prisma migrate deploy`) и запускает seed (создаёт демо-профиль и админа; устаревшие `project-demo-*` удаляются). Работает один раз, `restart: "no"`. Требует `AUTH_ADMIN_LOGIN`/`AUTH_ADMIN_PASSWORD` и валидный `ADMIN_EMAIL`; seed пишет/обновляет email админа и падает, если email не задан или невалиден.
 - **app** — standalone-сборка Next.js, volume `uploads`, порт `127.0.0.1:3000`, env `HOSTNAME=0.0.0.0` (иначе Next слушает IP контейнера и healthcheck по `127.0.0.1` не сработает), healthcheck через `GET /api/health` (30s interval, старт-период 40s).
 
 ### HTTPS (nginx)

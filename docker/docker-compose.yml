@@ -35,7 +35,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       AUTH_ADMIN_LOGIN: ${AUTH_ADMIN_LOGIN:?AUTH_ADMIN_LOGIN is required in .env}
       AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:?AUTH_ADMIN_PASSWORD is required in .env}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required in .env}
     command: >
       sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts"
     networks:
