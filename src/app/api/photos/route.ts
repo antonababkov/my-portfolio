@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   const photo = await db.photo.create({
     data: {
       url,
-      alt: alt || "Фото",
+      alt: alt?.trim() ?? "",
       description: description || null,
       order: (last?.order ?? -1) + 1,
       ...(profileId ? { profileId } : {}),

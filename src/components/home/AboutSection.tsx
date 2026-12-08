@@ -14,6 +14,7 @@ export default function AboutSection({ profile }: AboutSectionProps) {
           photos={profile.photos}
           autoPlay={profile.sliderAutoPlay}
           aspectRatio="1 / 1"
+          profileName={profile.fullName}
         />
       </div>
       <div className={styles.content}>

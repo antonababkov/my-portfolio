@@ -43,7 +43,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
   const data: { alt?: string; description?: string | null } = {};
   if (parsed.data.alt !== undefined) {
-    data.alt = parsed.data.alt || "Фото";
+    data.alt = parsed.data.alt;
   }
   if (parsed.data.description !== undefined) {
     data.description = parsed.data.description;
