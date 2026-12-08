@@ -16,7 +16,7 @@ export default function ProjectCard({ project, reversed = false }: ProjectCardPr
     <section className={classes} id={`project-${project.id}`} aria-labelledby={`project-title-${project.id}`}>
       <div className={styles.media}>
         {project.photos.length > 0 ? (
-          <ProjectGallery photos={project.photos} />
+          <ProjectGallery photos={project.photos} title={project.title} />
         ) : (
           <div className={styles.placeholder}>Фото пока не добавлены</div>
         )}

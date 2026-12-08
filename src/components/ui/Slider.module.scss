@@ -87,38 +87,65 @@
   transform: translateX(-50%);
   z-index: 2;
   display: flex;
-  gap: v.$space-1;
+  gap: 0;
 
   @include m.respond-to("tablet") {
     bottom: v.$space-3;
-    gap: v.$space-2;
   }
 }
 
+// Кнопка занимает 24×24 px (hit-area по WCAG 2.5.8),
+// а видимая точка рисуется псевдоэлементом 8–10 px.
 .dot {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
   border-radius: v.$radius-full;
-  background: var(--color-background-elevated);
-  opacity: 0.5;
+  background: transparent;
   cursor: pointer;
-  transition: opacity v.$transition-fast, background-color v.$transition-fast,
-    transform v.$transition-fast;
 
-  &:hover {
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: v.$radius-full;
+    background: var(--color-background-elevated);
+    opacity: 0.5;
+    transform: translate(-50%, -50%);
+    transition: opacity v.$transition-fast, background-color v.$transition-fast,
+      transform v.$transition-fast;
+  }
+
+  &:hover::before {
     opacity: 1;
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
   @include m.respond-to("tablet") {
-    width: 10px;
-    height: 10px;
+    &::before {
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
   }
 }
 
-.dotActive {
+.dotActive::before {
   opacity: 1;
   background: var(--color-accent);
-  transform: scale(1.2);
+  transform: translate(-50%, -50%) scale(1.2);
 }

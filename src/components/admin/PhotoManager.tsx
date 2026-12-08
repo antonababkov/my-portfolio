@@ -35,11 +35,12 @@ export default function PhotoManager({ photos, owner, onChange, onPhotosChange }
   async function attach(url: string, name: string) {
     setBusy(true);
     setError(null);
+    const alt = name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
     try {
       const res = await fetch("/api/photos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, alt: name, ...owner }),
+        body: JSON.stringify({ url, alt, ...owner }),
       });
       const data = await res.json();
       if (!res.ok) {

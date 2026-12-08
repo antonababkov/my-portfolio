@@ -143,7 +143,11 @@ export default function Slider({
       )}
 
       {showDots && count > 1 && (
-        <div className={styles.dots} aria-label="Навигация по слайдам">
+        <div
+          className={styles.dots}
+          role="group"
+          aria-label="Навигация по слайдам"
+        >
           {items.map((_, i) => (
             <button
               key={i}
