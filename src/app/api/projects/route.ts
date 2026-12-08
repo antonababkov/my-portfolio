@@ -5,6 +5,7 @@ import { getSessionUser, unauthorizedResponse } from "@/lib/session";
 import { assertSameOrigin } from "@/lib/csrf";
 import { ProjectCreateSchema } from "@/lib/validation";
 import { readJson } from "@/lib/body";
+import { revalidateProjects } from "@/lib/cache";
 
 const ReorderSchema = z.object({
   items: z.array(z.object({ id: z.string().cuid(), order: z.number().int() })).max(200),
@@ -58,6 +59,8 @@ export async function POST(request: Request) {
     },
   });
 
+  revalidateProjects();
+
   return NextResponse.json(project, { status: 201 });
 }
 
@@ -89,6 +92,8 @@ export async function PUT(request: Request) {
       db.project.update({ where: { id }, data: { order } })
     )
   );
+
+  revalidateProjects();
 
   return NextResponse.json({ ok: true });
 }

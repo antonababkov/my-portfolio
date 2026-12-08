@@ -4,6 +4,19 @@ import { AUTH_COOKIE, verifyToken } from "@/lib/auth";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// Публичные HTML-страницы одинаковы для всех и меняются редко, поэтому их
+// можно кэшировать в браузере и в nginx (proxy_cache). max-age=300 — TTL для
+// nginx (он не понимает s-maxage), stale-while-revalidate — для браузера.
+// Список путей согласован с location-блоком в docker/nginx/portfolio.conf.
+const PUBLIC_CACHE_CONTROL =
+  "public, max-age=300, stale-while-revalidate=600";
+const CACHEABLE_HTML_PATHS = new Set([
+  "/",
+  "/privacy",
+  "/personal-data",
+  "/cookies",
+]);
+
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
@@ -42,6 +55,12 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
+  // Кэшируем только GET/HEAD публичных HTML-страниц. API/admin/ассеты не
+  // кэшируются, а RSC/prefetch-запросы отсекает nginx (см. proxy_cache_bypass).
+  const isCacheableHtml =
+    (request.method === "GET" || request.method === "HEAD") &&
+    CACHEABLE_HTML_PATHS.has(pathname);
+
   // Nonce для CSP: генерируется на каждый запрос и пробрасывается
   // рендереру через заголовок x-nonce (см. next/headers в layout).
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -57,7 +76,8 @@ export function proxy(request: NextRequest) {
     return respond(
       NextResponse.next({ request: { headers: requestHeaders } }),
       routeCsp,
-      pathname.startsWith("/admin")
+      pathname.startsWith("/admin"),
+      isCacheableHtml && !pathname.startsWith("/admin")
     );
   }
 
@@ -74,17 +94,25 @@ export function proxy(request: NextRequest) {
     return respond(NextResponse.redirect(loginUrl), routeCsp, true);
   }
 
-  return respond(NextResponse.next({ request: { headers: requestHeaders } }), routeCsp);
+  return respond(
+    NextResponse.next({ request: { headers: requestHeaders } }),
+    routeCsp,
+    false,
+    isCacheableHtml
+  );
 }
 
 function respond(
   response: NextResponse,
   csp: string,
-  noStore = false
+  noStore = false,
+  cacheable = false
 ): NextResponse {
   response.headers.set("Content-Security-Policy", csp);
   if (noStore) {
     response.headers.set("Cache-Control", "no-store");
+  } else if (cacheable) {
+    response.headers.set("Cache-Control", PUBLIC_CACHE_CONTROL);
   }
   return response;
 }

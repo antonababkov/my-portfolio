@@ -5,6 +5,7 @@ import { assertSameOrigin } from "@/lib/csrf";
 import { ProjectUpdateSchema } from "@/lib/validation";
 import { readJson } from "@/lib/body";
 import { removeUploadedFile } from "@/lib/uploads";
+import { revalidateProjects } from "@/lib/cache";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -47,6 +48,8 @@ export async function PUT(request: Request, { params }: Params) {
     },
   });
 
+  revalidateProjects();
+
   return NextResponse.json(project);
 }
 
@@ -74,6 +77,8 @@ export async function DELETE(request: Request, { params }: Params) {
   await Promise.all(
     existing.photos.map((photo) => removeUploadedFile(photo.url))
   );
+
+  revalidateProjects();
 
   return NextResponse.json({ ok: true });
 }
