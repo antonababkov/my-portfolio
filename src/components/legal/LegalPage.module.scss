@@ -1,0 +1,96 @@
+@use "../../styles/variables" as v;
+@use "../../styles/mixins" as m;
+
+.main {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: v.$space-8 v.$space-5;
+  flex: 1 0 auto;
+
+  @include m.respond-to("tablet") {
+    padding-block: v.$space-9;
+  }
+
+  @include m.respond-to("desktop") {
+    padding-inline: v.$space-8;
+  }
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-5;
+}
+
+.back {
+  align-self: flex-start;
+  font-family: v.$font-sans;
+  font-size: v.$font-size-sm;
+  color: var(--color-foreground-muted);
+  @include m.theme-transition(color);
+
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+
+.title {
+  font-size: v.$font-size-3xl;
+  font-weight: v.$font-weight-bold;
+  line-height: v.$line-height-tight;
+  color: var(--color-foreground);
+  margin: 0;
+
+  @include m.respond-to("tablet") {
+    font-size: v.$font-size-4xl;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-4;
+  font-family: v.$font-sans;
+  font-size: v.$font-size-base;
+  line-height: v.$line-height-relaxed;
+  color: var(--color-foreground-secondary);
+
+  h2 {
+    margin-top: v.$space-3;
+    font-size: v.$font-size-xl;
+    font-weight: v.$font-weight-semibold;
+    line-height: v.$line-height-tight;
+    color: var(--color-foreground);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-2;
+    padding-left: v.$space-5;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--color-accent-hover);
+    }
+  }
+
+  strong {
+    color: var(--color-foreground);
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+.policyText {
+  white-space: pre-line;
+}
