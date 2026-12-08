@@ -1,40 +1,14 @@
-"use client";
-
-import { useState } from "react";
-import Modal from "@/components/ui/Modal";
-import { openConsent } from "@/lib/consent";
+import Link from "next/link";
 import type { SocialLink } from "@/types";
 import styles from "./Footer.module.scss";
 
 type FooterProps = {
   email: string;
   phone: string;
-  privacyPolicy: string;
-  personalDataPolicy: string;
   socialLinks: SocialLink[];
 };
 
-type PolicyKey = "privacy" | "personalData" | null;
-
-export default function Footer({
-  email,
-  phone,
-  privacyPolicy,
-  personalDataPolicy,
-  socialLinks,
-}: FooterProps) {
-  const [openPolicy, setOpenPolicy] = useState<PolicyKey>(null);
-
-  const policies: Record<Exclude<PolicyKey, null>, { title: string; text: string }> = {
-    privacy: { title: "Политика конфиденциальности", text: privacyPolicy },
-    personalData: {
-      title: "Правила обработки персональных данных",
-      text: personalDataPolicy,
-    },
-  };
-
-  const currentPolicy = openPolicy ? policies[openPolicy] : null;
-
+export default function Footer({ email, phone, socialLinks }: FooterProps) {
   return (
     <footer id="contacts" className={styles.footer}>
       <div className={styles.container}>
@@ -67,37 +41,17 @@ export default function Footer({
         )}
 
         <nav className={styles.policies} aria-label="Документы">
-          <button
-            type="button"
-            className={styles.policyLink}
-            onClick={() => setOpenPolicy("privacy")}
-          >
+          <Link className={styles.policyLink} href="/privacy">
             Политика конфиденциальности
-          </button>
-          <button
-            type="button"
-            className={styles.policyLink}
-            onClick={() => setOpenPolicy("personalData")}
-          >
+          </Link>
+          <Link className={styles.policyLink} href="/personal-data">
             Правила обработки ПДн
-          </button>
-          <button
-            type="button"
-            className={styles.policyLink}
-            onClick={openConsent}
-          >
+          </Link>
+          <Link className={styles.policyLink} href="/cookies">
             Настройки cookies
-          </button>
+          </Link>
         </nav>
       </div>
-
-      <Modal
-        open={!!currentPolicy}
-        title={currentPolicy?.title}
-        onClose={() => setOpenPolicy(null)}
-      >
-        <div className={styles.policyText}>{currentPolicy?.text}</div>
-      </Modal>
     </footer>
   );
 }
