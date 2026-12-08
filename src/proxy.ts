@@ -4,13 +4,6 @@ import { AUTH_COOKIE, verifyToken } from "@/lib/auth";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// Публичные страницы одинаковы для всех и меняются редко, поэтому их можно
-// кэшировать на общем кэше/CDN. max-age=0 — браузер каждый раз перепроверяет
-// HTML (свежие данные из БД и актуальный CSP-nonce), а s-maxage/stale-while
-// дают быстрый ответ из общего кэша с фоновым обновлением.
-const PUBLIC_CACHE_CONTROL =
-  "public, max-age=0, s-maxage=300, stale-while-revalidate=600";
-
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
@@ -49,12 +42,6 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  // Сгенерированные Next изображения (иконки, OG) кэшируются по своим
-  // правилам — не перетираем их Cache-Control на HTML-овский.
-  const isGeneratedAsset =
-    /^\/(?:icon|apple-icon|opengraph-image)(?:\/|$)/.test(pathname);
-  const cacheable = !isGeneratedAsset;
-
   // Nonce для CSP: генерируется на каждый запрос и пробрасывается
   // рендереру через заголовок x-nonce (см. next/headers в layout).
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -70,8 +57,7 @@ export function proxy(request: NextRequest) {
     return respond(
       NextResponse.next({ request: { headers: requestHeaders } }),
       routeCsp,
-      pathname.startsWith("/admin"),
-      cacheable
+      pathname.startsWith("/admin")
     );
   }
 
@@ -88,25 +74,17 @@ export function proxy(request: NextRequest) {
     return respond(NextResponse.redirect(loginUrl), routeCsp, true);
   }
 
-  return respond(
-    NextResponse.next({ request: { headers: requestHeaders } }),
-    routeCsp,
-    false,
-    cacheable
-  );
+  return respond(NextResponse.next({ request: { headers: requestHeaders } }), routeCsp);
 }
 
 function respond(
   response: NextResponse,
   csp: string,
-  noStore = false,
-  cacheable = false
+  noStore = false
 ): NextResponse {
   response.headers.set("Content-Security-Policy", csp);
   if (noStore) {
     response.headers.set("Cache-Control", "no-store");
-  } else if (cacheable) {
-    response.headers.set("Cache-Control", PUBLIC_CACHE_CONTROL);
   }
   return response;
 }
