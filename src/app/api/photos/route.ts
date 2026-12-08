@@ -5,6 +5,7 @@ import { getSessionUser, unauthorizedResponse } from "@/lib/session";
 import { assertSameOrigin } from "@/lib/csrf";
 import { UPLOAD_URL_PATTERN } from "@/lib/uploads";
 import { readJson } from "@/lib/body";
+import { revalidateContent } from "@/lib/cache";
 
 const AttachSchema = z.object({
   url: z.string().regex(UPLOAD_URL_PATTERN, "Некорректный url файла"),
@@ -83,6 +84,8 @@ export async function POST(request: Request) {
     },
   });
 
+  revalidateContent();
+
   return NextResponse.json(photo, { status: 201 });
 }
 
@@ -114,6 +117,8 @@ export async function PUT(request: Request) {
       db.photo.update({ where: { id }, data: { order } })
     )
   );
+
+  revalidateContent();
 
   return NextResponse.json({ ok: true });
 }

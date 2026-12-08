@@ -5,6 +5,7 @@ import { assertSameOrigin } from "@/lib/csrf";
 import { ProfileUpdateSchema } from "@/lib/validation";
 import { readJson } from "@/lib/body";
 import { normalizeSocialLinks } from "@/lib/socialLinks";
+import { revalidateProfile } from "@/lib/cache";
 
 export async function GET() {
   const profile = await db.profile.findFirst({
@@ -107,6 +108,8 @@ export async function PUT(request: Request) {
       },
     });
   }
+
+  revalidateProfile();
 
   return NextResponse.json({
     ...profile,

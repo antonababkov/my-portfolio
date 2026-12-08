@@ -5,6 +5,7 @@ import { getSessionUser, unauthorizedResponse } from "@/lib/session";
 import { assertSameOrigin } from "@/lib/csrf";
 import { removeUploadedFile } from "@/lib/uploads";
 import { readJson } from "@/lib/body";
+import { revalidateContent } from "@/lib/cache";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -61,6 +62,8 @@ export async function PATCH(request: Request, { params }: Params) {
     data,
   });
 
+  revalidateContent();
+
   return NextResponse.json(photo);
 }
 
@@ -81,6 +84,8 @@ export async function DELETE(request: Request, { params }: Params) {
 
   await db.photo.delete({ where: { id } });
   await removeUploadedFile(existing.url);
+
+  revalidateContent();
 
   return NextResponse.json({ ok: true });
 }
